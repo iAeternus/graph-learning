@@ -24,21 +24,53 @@ class TestModelRegistry:
         available = ModelRegistry.available()
         assert "gcn" in available
 
-    def test_base_model_is_abstract(self) -> None:
-        with pytest.raises(TypeError):
-            BaseModel()  # type: ignore[abstract]
+
+class TestBaseModel:
+    """BaseModel 基础功能测试"""
+
+    def test_instantiate(self) -> None:
+        model = BaseModel()
+        assert isinstance(model, BaseModel)
+
+    def test_model_name(self) -> None:
+        model = BaseModel()
+        assert model.model_name == "BaseModel"
+
+    def test_device_no_params(self) -> None:
+        model = BaseModel()
+        assert model.device.type == "cpu"
+
+    def test_num_parameters_empty(self) -> None:
+        model = BaseModel()
+        assert model.num_parameters() == 0
+        assert model.num_parameters(trainable_only=False) == 0
+
+    def test_forward_passthrough(self) -> None:
+        model = BaseModel()
+        x = torch.randn(3, 5)
+        assert torch.equal(model(x), x)
+
+    def test_extra_repr_empty(self) -> None:
+        model = BaseModel()
+        assert model.extra_repr() == ""
 
 
 class TestGCN:
     """GCN 模型测试"""
 
-    def test_forward_shape(self) -> None:
-        model = GCN(
+    @staticmethod
+    def _make_model(**kwargs) -> GCN:
+        defaults = dict(
             in_channels=100,
             hidden_channels=64,
             out_channels=7,
             dropout=0.5,
         )
+        defaults.update(kwargs)
+        return GCN(**defaults)
+
+    def test_forward_shape(self) -> None:
+        model = self._make_model()
         x = torch.randn(10, 100)
         edge_index = torch.randint(0, 10, (2, 40))
 
@@ -46,12 +78,7 @@ class TestGCN:
         assert output.shape == (10, 7)
 
     def test_output_is_log_prob(self) -> None:
-        model = GCN(
-            in_channels=100,
-            hidden_channels=64,
-            out_channels=7,
-            dropout=0.0,
-        )
+        model = self._make_model(dropout=0.0)
         model.eval()
         x = torch.randn(10, 100)
         edge_index = torch.randint(0, 10, (2, 40))
@@ -60,12 +87,7 @@ class TestGCN:
         assert torch.allclose(output.exp().sum(dim=1), torch.ones(10))
 
     def test_gradient_flow(self) -> None:
-        model = GCN(
-            in_channels=100,
-            hidden_channels=16,
-            out_channels=3,
-            dropout=0.0,
-        )
+        model = self._make_model(hidden_channels=16, out_channels=3, dropout=0.0)
         x = torch.randn(5, 100)
         edge_index = torch.tensor([[0, 1, 2], [1, 2, 3]])
         target = torch.tensor([0, 1, 2, 1, 0])
@@ -79,12 +101,7 @@ class TestGCN:
             assert param.grad.abs().sum().item() > 0, f"{name} 梯度为零"
 
     def test_dropout_training_vs_eval(self) -> None:
-        model = GCN(
-            in_channels=10,
-            hidden_channels=16,
-            out_channels=3,
-            dropout=0.5,
-        )
+        model = self._make_model(in_channels=10, hidden_channels=16, out_channels=3)
         x = torch.randn(10, 10)
         edge_index = torch.randint(0, 10, (2, 30))
 
@@ -95,3 +112,54 @@ class TestGCN:
         eval_output = model(x, edge_index)
 
         assert not torch.allclose(train_output, eval_output)
+
+
+class TestGCNBaseFeatures:
+    """GCN 继承自 BaseModel 的通用功能测试"""
+
+    @staticmethod
+    def _make_model(**kwargs) -> GCN:
+        defaults = dict(
+            in_channels=100,
+            hidden_channels=64,
+            out_channels=7,
+            dropout=0.5,
+        )
+        defaults.update(kwargs)
+        return GCN(**defaults)
+
+    def test_model_name(self) -> None:
+        model = self._make_model()
+        assert model.model_name == "GCN"
+
+    def test_device(self) -> None:
+        model = self._make_model()
+        assert model.device.type == "cpu"
+
+    def test_num_parameters_trainable(self) -> None:
+        model = self._make_model()
+        n = model.num_parameters(trainable_only=True)
+        assert n > 0
+
+    def test_num_parameters_all(self) -> None:
+        model = self._make_model()
+        trainable = model.num_parameters(trainable_only=True)
+        total = model.num_parameters(trainable_only=False)
+        assert total == trainable  # GCN 没有冻结参数
+        assert total > 0
+
+    def test_reset_parameters_changes_values(self) -> None:
+        model = self._make_model()
+        # 获取 conv1 权重副本
+        w_before = model._conv1.lin.weight.clone()
+        model.reset_parameters()
+        w_after = model._conv1.lin.weight
+        assert not torch.allclose(w_before, w_after)
+
+    def test_extra_repr(self) -> None:
+        model = self._make_model()
+        s = model.extra_repr()
+        assert "in_channels=100" in s
+        assert "hidden_channels=64" in s
+        assert "out_channels=7" in s
+        assert "dropout=0.5" in s

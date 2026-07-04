@@ -145,6 +145,7 @@ def main() -> None:
         dropout=config.model.dropout,
     )
 
+    logger.info("模型: %s, 参数量: %d", model.model_name, model.num_parameters())
     logger.info("实验目录: %s", experiment_manager.run_dir)
 
     trainer = Trainer(

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 from torch_geometric.nn import GCNConv
 
@@ -32,9 +31,18 @@ class GCN(BaseModel):
         dropout: float = 0.5,
     ) -> None:
         super().__init__()
+        self.in_channels = in_channels
+        self.hidden_channels = hidden_channels
+        self.out_channels = out_channels
+        self.dropout = dropout
+
         self._conv1 = GCNConv(in_channels, hidden_channels)
         self._conv2 = GCNConv(hidden_channels, out_channels)
-        self._dropout = dropout
+
+    def reset_parameters(self) -> None:
+        """重置两层 GCNConv 的参数"""
+        self._conv1.reset_parameters()
+        self._conv2.reset_parameters()
 
     def forward(
         self,
@@ -52,6 +60,15 @@ class GCN(BaseModel):
         """
         x = self._conv1(x, edge_index)
         x = F.relu(x)
-        x = F.dropout(x, p=self._dropout, training=self.training)
+        x = F.dropout(x, p=self.dropout, training=self.training)
         x = self._conv2(x, edge_index)
         return F.log_softmax(x, dim=1)
+
+    def extra_repr(self) -> str:
+        """模型关键参数描述"""
+        return (
+            f"in_channels={self.in_channels}, "
+            f"hidden_channels={self.hidden_channels}, "
+            f"out_channels={self.out_channels}, "
+            f"dropout={self.dropout}"
+        )
