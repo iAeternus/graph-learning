@@ -1,4 +1,4 @@
-# Python-generated files
+# Python 生成文件
 __pycache__/
 *.py[oc]
 build/
@@ -6,8 +6,22 @@ dist/
 wheels/
 *.egg-info
 
-# Virtual environments
+# 虚拟环境
 .venv
 
-# Data
-/data
+# 数据（仅根目录）
+/data/
+
+# 实验产出与检查点（仅根目录）
+/experiments/
+/checkpoints/
+/logs/
+/tmp/
+
+# IDE
+.vscode/
+.idea/
+
+# 操作系统
+Thumbs.db
+.DS_Store
