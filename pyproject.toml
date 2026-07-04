@@ -39,7 +39,11 @@ allow-direct-references = true
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
-filterwarnings = ["ignore::UserWarning"]
+filterwarnings = [
+    "ignore::UserWarning",
+    "ignore::DeprecationWarning:torch.jit._script",
+    "ignore::DeprecationWarning:torch_geometric.*",
+]
 
 [tool.ruff]
 target-version = "py313"

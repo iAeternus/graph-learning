@@ -12,6 +12,32 @@ matplotlib.use("Agg")
 
 from gnn_framework.config import Config
 
+# 常见 CJK 字体优先级列表（跨平台）
+_CJK_FONT_CANDIDATES = [
+    "Microsoft YaHei",
+    "SimHei",
+    "WenQuanYi Micro Hei",
+    "Noto Sans CJK SC",
+    "Source Han Sans SC",
+    "AR PL UMing CN",
+]
+
+
+def _configure_cjk_font() -> None:
+    """检测并设置可用的 CJK 字体，避免绘图时中文缺字警告"""
+    from matplotlib.font_manager import FontProperties, fontManager
+
+    for name in _CJK_FONT_CANDIDATES:
+        try:
+            font = FontProperties(family=name)
+            font_path = fontManager.findfont(font, fallback_to_default=False)
+            if font_path:
+                matplotlib.rcParams["font.sans-serif"] = [name] + matplotlib.rcParams["font.sans-serif"]
+                matplotlib.rcParams["axes.unicode_minus"] = False
+                return
+        except Exception:
+            continue
+
 
 class ExperimentManager:
     """创建并管理实验目录
@@ -78,6 +104,7 @@ class ExperimentManager:
         Args:
             history: 包含 ``"loss"``、``"val_loss"``、``"acc"`` 和 ``"val_acc"`` 列表的字典
         """
+        _configure_cjk_font()
         epochs = range(1, len(history.get("loss", [])) + 1)
 
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4))
