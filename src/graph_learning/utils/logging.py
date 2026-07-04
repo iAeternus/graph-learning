@@ -16,7 +16,7 @@ def setup_logging(save_dir: str | Path | None = None) -> logging.Logger:
     Returns:
         配置完成的根 logger
     """
-    logger = logging.getLogger("gnn_framework")
+    logger = logging.getLogger("graph_learning")
     logger.setLevel(logging.INFO)
     logger.handlers.clear()
 

@@ -1,6 +1,6 @@
-# GNN Framework
+# Graph Learning
 
-基于 **Python 3.13+**、**PyTorch 2.x** 和 **PyTorch Geometric** 构建的研究级图神经网络框架，提供模块化、可扩展的实验管线。
+基于 **Python 3.13+**、**PyTorch 2.x** 和 **PyTorch Geometric** 构建的图学习实验框架，提供模块化、可扩展的实验管线。
 
 ## 项目简介
 
@@ -30,19 +30,19 @@ uv sync
 使用默认配置（GCN 在 Cora 上训练）：
 
 ```bash
-uv run python -m gnn_framework.main
+uv run python -m graph_learning.main
 ```
 
 指定数据集、模型或超参数：
 
 ```bash
-uv run python -m gnn_framework.main --dataset citeseer --epochs 100 --lr 0.005
+uv run python -m graph_learning.main --dataset citeseer --epochs 100 --lr 0.005
 ```
 
 从检查点恢复训练：
 
 ```bash
-uv run python -m gnn_framework.main --resume experiments/cora/gcn/20250101_120000/checkpoints/latest.pt
+uv run python -m graph_learning.main --resume experiments/cora/gcn/20250101_120000/checkpoints/latest.pt
 ```
 
 ### 可用的 CLI 参数
@@ -51,9 +51,9 @@ uv run python -m gnn_framework.main --resume experiments/cora/gcn/20250101_12000
 |------|--------|------|
 | `--dataset` | cora | 数据集（cora, citeseer, pubmed） |
 | `--model` | gcn | 模型（gcn） |
-| `--epochs` | 200 | 训练轮数 |
+| `--epochs` | 100 | 训练轮数 |
 | `--lr` | 0.01 | 初始学习率 |
-| `--hidden-dim` | 64 | 隐藏层维度 |
+| `--hidden-dim` | 16 | 隐藏层维度 |
 | `--dropout` | 0.5 | Dropout 概率 |
 | `--seed` | 42 | 随机种子 |
 | `--no-compile` | — | 禁用 torch.compile |
@@ -68,16 +68,16 @@ uv run pytest
 带覆盖率：
 
 ```bash
-uv run pytest --cov=gnn_framework
+uv run pytest --cov=graph_learning
 ```
 
 ## 项目结构
 
 ```
-gnn-framework/
+graph-learning/
 ├── pyproject.toml
 ├── src/
-│   └── gnn_framework/
+│   └── graph_learning/
 │       ├── __init__.py
 │       ├── main.py            # CLI 入口
 │       ├── config.py          # 集中式配置数据类
@@ -110,8 +110,8 @@ experiments/{dataset}/{model}/{timestamp}/
 
 ```python
 from torch_geometric.data import Data
-from gnn_framework.datasets.base import BaseGraphDataset
-from gnn_framework.datasets.registry import DatasetRegistry
+from graph_learning.datasets.base import BaseGraphDataset
+from graph_learning.datasets.registry import DatasetRegistry
 
 @DatasetRegistry.register("my_dataset")
 class MyDataset(BaseGraphDataset):
@@ -130,8 +130,8 @@ class MyDataset(BaseGraphDataset):
 继承 `BaseModel`，用 `@ModelRegistry.register("名称")` 注册即可：
 
 ```python
-from gnn_framework.models.base import BaseModel
-from gnn_framework.models.registry import ModelRegistry
+from graph_learning.models.base import BaseModel
+from graph_learning.models.registry import ModelRegistry
 
 @ModelRegistry.register("my_model")
 class MyModel(BaseModel):

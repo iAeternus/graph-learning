@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from gnn_framework.models.base import BaseModel
+from graph_learning.models.base import BaseModel
 
 
 class ModelRegistryError(Exception):

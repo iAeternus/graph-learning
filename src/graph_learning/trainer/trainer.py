@@ -10,15 +10,15 @@ import torch
 import torch.nn as nn
 from torch.amp import GradScaler, autocast
 
-from gnn_framework.config import TrainingConfig
-from gnn_framework.datasets.data_module import GraphDataModule
-from gnn_framework.experiments.manager import ExperimentManager
-from gnn_framework.models.base import BaseModel
-from gnn_framework.utils.checkpoint import CheckpointManager
-from gnn_framework.utils.early_stopping import EarlyStopping
-from gnn_framework.utils.metrics import accuracy
+from graph_learning.config import TrainingConfig
+from graph_learning.datasets.data_module import GraphDataModule
+from graph_learning.experiments.manager import ExperimentManager
+from graph_learning.models.base import BaseModel
+from graph_learning.utils.checkpoint import CheckpointManager
+from graph_learning.utils.early_stopping import EarlyStopping
+from graph_learning.utils.metrics import accuracy
 
-logger = logging.getLogger("gnn_framework")
+logger = logging.getLogger("graph_learning")
 
 
 class Trainer:

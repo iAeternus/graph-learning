@@ -8,8 +8,8 @@ from typing import ClassVar
 from torch_geometric.data import Data
 from torch_geometric.datasets import Planetoid
 
-from gnn_framework.datasets.base import BaseGraphDataset
-from gnn_framework.datasets.registry import DatasetRegistry
+from graph_learning.datasets.base import BaseGraphDataset
+from graph_learning.datasets.registry import DatasetRegistry
 
 
 class _PlanetoidDataset(BaseGraphDataset):

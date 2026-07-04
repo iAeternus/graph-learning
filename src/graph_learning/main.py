@@ -1,9 +1,9 @@
 """训练 GNN 模型的入口
 
 用法:
-    uv run python -m gnn_framework.main
-    uv run python -m gnn_framework.main --dataset citeseer
-    uv run python -m gnn_framework.main \\
+    uv run python -m graph_learning.main
+    uv run python -m graph_learning.main --dataset citeseer
+    uv run python -m graph_learning.main \\
         --resume experiments/cora/gcn/20250101_120000/checkpoints/latest.pt
 """
 
@@ -12,20 +12,20 @@ from __future__ import annotations
 import argparse
 import logging
 
-from gnn_framework.config import (
+from graph_learning.config import (
     Config,
     DatasetConfig,
     ExperimentConfig,
     ModelConfig,
     TrainingConfig,
 )
-from gnn_framework.datasets import DatasetRegistry, GraphDataModule
-from gnn_framework.experiments import ExperimentManager
-from gnn_framework.models import ModelRegistry
-from gnn_framework.trainer import Trainer
-from gnn_framework.utils import get_device, seed_everything, setup_logging
+from graph_learning.datasets import DatasetRegistry, GraphDataModule
+from graph_learning.experiments import ExperimentManager
+from graph_learning.models import ModelRegistry
+from graph_learning.trainer import Trainer
+from graph_learning.utils import get_device, seed_everything, setup_logging
 
-logger = logging.getLogger("gnn_framework")
+logger = logging.getLogger("graph_learning")
 
 
 def _build_parser() -> argparse.ArgumentParser:

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from torch_geometric.data import Data
 
-from gnn_framework.datasets.base import BaseGraphDataset
+from graph_learning.datasets.base import BaseGraphDataset
 
 
 class GraphDataModule:

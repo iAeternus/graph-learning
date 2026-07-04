@@ -7,11 +7,11 @@ from pathlib import Path
 import pytest
 import torch
 
-from gnn_framework.config import TrainingConfig
-from gnn_framework.datasets import CoraDataset, GraphDataModule
-from gnn_framework.experiments import ExperimentManager
-from gnn_framework.models import GCN
-from gnn_framework.trainer import Trainer
+from graph_learning.config import TrainingConfig
+from graph_learning.datasets import CoraDataset, GraphDataModule
+from graph_learning.experiments import ExperimentManager
+from graph_learning.models import GCN
+from graph_learning.trainer import Trainer
 
 
 @pytest.fixture
@@ -43,7 +43,7 @@ def tiny_config() -> TrainingConfig:
 
 @pytest.fixture
 def temp_experiment(tmp_path: Path) -> ExperimentManager:
-    from gnn_framework.config import Config, ExperimentConfig
+    from graph_learning.config import Config, ExperimentConfig
 
     cfg = Config(experiment=ExperimentConfig(save_dir=str(tmp_path / "exp")))
     mgr = ExperimentManager(cfg)

@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 
 matplotlib.use("Agg")
 
-from gnn_framework.config import Config
+from graph_learning.config import Config
 
 # 常见 CJK 字体优先级列表（跨平台）
 _CJK_FONT_CANDIDATES = [

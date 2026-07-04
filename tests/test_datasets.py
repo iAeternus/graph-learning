@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from torch_geometric.data import Data
 
-from gnn_framework.datasets import (
+from graph_learning.datasets import (
     BaseGraphDataset,
     CiteseerDataset,
     CoraDataset,
@@ -13,7 +13,7 @@ from gnn_framework.datasets import (
     GraphDataModule,
     PubMedDataset,
 )
-from gnn_framework.datasets.registry import DatasetRegistryError
+from graph_learning.datasets.registry import DatasetRegistryError
 
 
 class TestDatasetRegistry:

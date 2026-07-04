@@ -7,7 +7,7 @@ import math
 import pytest
 import torch
 
-from gnn_framework.utils.metrics import accuracy, ndcg_at_k, recall_at_k
+from graph_learning.utils.metrics import accuracy, ndcg_at_k, recall_at_k
 
 
 class TestAccuracy:

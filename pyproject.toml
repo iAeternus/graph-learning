@@ -1,11 +1,11 @@
 [project]
-name = "gnn-framework"
+name = "graph-learning"
 version = "0.1.0"
-description = "Research-grade Graph Neural Network framework built on PyTorch & PyTorch Geometric"
+description = "模块化图学习实验框架，基于 PyTorch 与 PyTorch Geometric"
 readme = "README.md"
 requires-python = ">=3.13"
 license = { text = "MIT" }
-keywords = ["gnn", "graph-neural-network", "pytorch", "pytorch-geometric", "deep-learning"]
+keywords = ["gnn", "graph-learning", "graph-neural-network", "pytorch", "pytorch-geometric", "deep-learning"]
 
 authors = [
     { name = "Ricky" },
@@ -26,7 +26,7 @@ dev = [
 ]
 
 [project.scripts]
-gnn-train = "gnn_framework.main:main"
+graph-learn = "graph_learning.main:main"
 
 [build-system]
 requires = ["hatchling"]

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from gnn_framework.datasets.base import BaseGraphDataset
+from graph_learning.datasets.base import BaseGraphDataset
 
 
 class DatasetRegistryError(Exception):

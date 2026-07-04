@@ -6,8 +6,8 @@ import torch
 import torch.nn.functional as F
 from torch_geometric.nn import GCNConv
 
-from gnn_framework.models.base import BaseModel
-from gnn_framework.models.registry import ModelRegistry
+from graph_learning.models.base import BaseModel
+from graph_learning.models.registry import ModelRegistry
 
 
 @ModelRegistry.register("gcn")

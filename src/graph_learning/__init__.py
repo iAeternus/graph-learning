@@ -1,16 +1,16 @@
-"""GNN 框架 — 模块化、研究级的图神经网络框架"""
+"""Graph Learning — 模块化图学习实验框架"""
 
-from gnn_framework.config import (
+from graph_learning.config import (
     Config,
     DatasetConfig,
     ExperimentConfig,
     ModelConfig,
     TrainingConfig,
 )
-from gnn_framework.datasets import DatasetRegistry, GraphDataModule
-from gnn_framework.models import ModelRegistry
-from gnn_framework.trainer import Trainer
-from gnn_framework.utils import accuracy, get_device, seed_everything, setup_logging
+from graph_learning.datasets import DatasetRegistry, GraphDataModule
+from graph_learning.models import ModelRegistry
+from graph_learning.trainer import Trainer
+from graph_learning.utils import accuracy, get_device, seed_everything, setup_logging
 
 __all__ = [
     "Config",

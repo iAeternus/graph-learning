@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 import torch
 
-from gnn_framework.models import GCN, BaseModel, ModelRegistry
-from gnn_framework.models.registry import ModelRegistryError
+from graph_learning.models import GCN, BaseModel, ModelRegistry
+from graph_learning.models.registry import ModelRegistryError
 
 
 class TestModelRegistry:

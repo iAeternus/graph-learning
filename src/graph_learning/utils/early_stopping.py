@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-logger = logging.getLogger("gnn_framework")
+logger = logging.getLogger("graph_learning")
 
 
 class EarlyStopping:
