@@ -38,7 +38,7 @@ class ModelConfig:
     """
 
     name: str = "gcn"
-    hidden_dim: int = 64
+    hidden_dim: int = 16
     dropout: float = 0.5
     compile: bool | None = None
 
@@ -53,13 +53,15 @@ class TrainingConfig:
         weight_decay: L2 正则化系数
         patience: 早停耐心值
         seed: 随机种子，用于可复现性
+        use_scheduler: 是否使用余弦退火学习率调度
     """
 
-    epochs: int = 200
+    epochs: int = 100
     lr: float = 0.01
     weight_decay: float = 5e-4
-    patience: int = 20
+    patience: int = 10
     seed: int = 42
+    use_scheduler: bool = False
 
 
 @dataclass(slots=True, frozen=True)

@@ -50,7 +50,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--epochs",
         type=int,
         default=None,
-        help="训练轮数（默认: 200）",
+        help="训练轮数（默认: 100）",
     )
     parser.add_argument(
         "--lr",
@@ -63,7 +63,7 @@ def _build_parser() -> argparse.ArgumentParser:
         type=int,
         default=None,
         dest="hidden_dim",
-        help="隐藏层维度（默认: 64）",
+        help="隐藏层维度（默认: 16）",
     )
     parser.add_argument(
         "--dropout",
@@ -101,12 +101,12 @@ def _resolve_config(args: argparse.Namespace) -> Config:
         dataset=DatasetConfig(name=dataset_name),
         model=ModelConfig(
             name=model_name,
-            hidden_dim=args.hidden_dim or 64,
+            hidden_dim=args.hidden_dim or 16,
             dropout=args.dropout or 0.5,
             compile=compile_val,
         ),
         training=TrainingConfig(
-            epochs=args.epochs or 200,
+            epochs=args.epochs or 100,
             lr=args.lr or 0.01,
             seed=args.seed or 42,
         ),

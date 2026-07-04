@@ -62,7 +62,7 @@ class TestGCN:
     def _make_model(**kwargs) -> GCN:
         defaults = dict(
             in_channels=100,
-            hidden_channels=64,
+            hidden_channels=16,
             out_channels=7,
             dropout=0.5,
         )
@@ -121,7 +121,7 @@ class TestGCNBaseFeatures:
     def _make_model(**kwargs) -> GCN:
         defaults = dict(
             in_channels=100,
-            hidden_channels=64,
+            hidden_channels=16,
             out_channels=7,
             dropout=0.5,
         )
@@ -160,6 +160,6 @@ class TestGCNBaseFeatures:
         model = self._make_model()
         s = model.extra_repr()
         assert "in_channels=100" in s
-        assert "hidden_channels=64" in s
+        assert "hidden_channels=16" in s
         assert "out_channels=7" in s
         assert "dropout=0.5" in s

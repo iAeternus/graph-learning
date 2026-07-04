@@ -14,7 +14,7 @@ from gnn_framework.models.registry import ModelRegistry
 class GCN(BaseModel):
     """两层图卷积网络
 
-    架构: Input → GCNConv → ReLU → Dropout → GCNConv → LogSoftmax
+    架构: Input → Dropout → GCNConv → ReLU → Dropout → GCNConv → LogSoftmax
 
     Args:
         in_channels: 输入特征数
@@ -58,6 +58,7 @@ class GCN(BaseModel):
         Returns:
             对数概率 ``(N, out_channels)``
         """
+        x = F.dropout(x, p=self.dropout, training=self.training)
         x = self._conv1(x, edge_index)
         x = F.relu(x)
         x = F.dropout(x, p=self.dropout, training=self.training)

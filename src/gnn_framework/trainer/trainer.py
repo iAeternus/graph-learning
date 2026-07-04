@@ -68,11 +68,13 @@ class Trainer:
             lr=self._config.lr,
             weight_decay=self._config.weight_decay,
         )
-        self._scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-            self._optimizer, T_max=self._config.epochs
-        )
         self._scaler = GradScaler(enabled=self._device.type == "cuda")
         self._criterion = nn.NLLLoss()
+        self._scheduler: torch.optim.lr_scheduler.LRScheduler | None = None
+        if self._config.use_scheduler:
+            self._scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+                self._optimizer, T_max=self._config.epochs
+            )
 
     def train(self) -> dict[str, list[float]]:
         """执行带早停的完整训练循环
@@ -104,7 +106,8 @@ class Trainer:
             train_loss, train_acc = self._train_epoch()
             val_loss, val_acc = self._validate()
 
-            self._scheduler.step()
+            if self._scheduler is not None:
+                self._scheduler.step()
             current_lr = self._optimizer.param_groups[0]["lr"]
             epoch_time = time.perf_counter() - epoch_start
 
