@@ -1,18 +1,40 @@
-# Python 生成文件
+# Python
 __pycache__/
-*.py[oc]
+*.py[cod]
+*$py.class
+
+# Native extensions
+*.so
+*.pyd
+*.dll
+*.dylib
+
+# Distribution
 build/
 dist/
-wheels/
-*.egg-info
+*.egg-info/
 
-# 虚拟环境
-.venv
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
 
-# 数据（仅根目录）
+# Python tooling
+.pytest_cache/
+.mypy_cache/
+.pyright/
+.basedpyright/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Project outputs
 /data/
-
-# 实验产出与检查点（仅根目录）
 /experiments/
 /checkpoints/
 /logs/
@@ -22,6 +44,9 @@ wheels/
 .vscode/
 .idea/
 
-# 操作系统
-Thumbs.db
+# Operating system
 .DS_Store
+Thumbs.db
+
+# AI assistants
+.claude/
