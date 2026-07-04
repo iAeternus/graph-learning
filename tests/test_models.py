@@ -150,10 +150,10 @@ class TestGCNBaseFeatures:
 
     def test_reset_parameters_changes_values(self) -> None:
         model = self._make_model()
-        # 获取 conv1 权重副本
-        w_before = model._conv1.lin.weight.clone()
+        # 获取第一层卷积权重副本
+        w_before = model._convs[0].lin.weight.clone()
         model.reset_parameters()
-        w_after = model._conv1.lin.weight
+        w_after = model._convs[0].lin.weight
         assert not torch.allclose(w_before, w_after)
 
     def test_extra_repr(self) -> None:
