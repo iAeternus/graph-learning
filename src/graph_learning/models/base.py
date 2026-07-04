@@ -88,31 +88,35 @@ class BaseGNN(BaseModel, ABC):
 
         self._convs = nn.ModuleList()
 
+        current_in = in_channels
+
         # 第一层
         self._convs.append(
             self._build_conv(
-                in_channels,
+                current_in,
                 hidden_channels,
                 layer=0,
                 is_last=False,
             )
         )
+        current_in = self._conv_output_channels(hidden_channels, layer=0, is_last=False)
 
         # 中间层
         for layer in range(1, num_layers - 1):
             self._convs.append(
                 self._build_conv(
-                    hidden_channels,
+                    current_in,
                     hidden_channels,
                     layer=layer,
                     is_last=False,
                 )
             )
+            current_in = self._conv_output_channels(hidden_channels, layer=layer, is_last=False)
 
         # 输出层
         self._convs.append(
             self._build_conv(
-                hidden_channels,
+                current_in,
                 out_channels,
                 layer=num_layers - 1,
                 is_last=True,
@@ -136,6 +140,27 @@ class BaseGNN(BaseModel, ABC):
             layer: 当前层编号
             is_last: 是否为最后一层
         """
+
+    def _conv_output_channels(
+        self,
+        out_channels: int,
+        *,
+        layer: int,
+        is_last: bool,
+    ) -> int:
+        """返回 ``_build_conv`` 的实际输出维度
+
+        默认返回 ``out_channels``。子类如 GAT（multi-head）可覆盖此方法
+
+        Args:
+            out_channels: 传入 ``_build_conv`` 的 ``out_channels``
+            layer: 当前层编号
+            is_last: 是否为最后一层
+
+        Returns:
+            该层 conv 的实际输出通道数
+        """
+        return out_channels
 
     def reset_parameters(self) -> None:
         for conv in self._convs:
