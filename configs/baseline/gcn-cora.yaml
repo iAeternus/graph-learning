@@ -1,0 +1,23 @@
+task: node-classification
+
+dataset:
+  name: cora
+  root: data
+
+model:
+  name: gcn
+  hidden_dim: 16
+  dropout: 0.5
+  num_layers: 2
+  compile: auto
+
+training:
+  epochs: 100
+  lr: 0.01
+  weight_decay: 0.0005
+  patience: 10
+  seed: 42
+  use_scheduler: false
+
+experiment:
+  save_dir: experiments

@@ -1,0 +1,25 @@
+task: node-classification
+
+dataset:
+  name: cora
+  root: data
+
+model:
+  name: gat
+  hidden_dim: 8
+  dropout: 0.6
+  num_layers: 2
+  kwargs:
+    heads: 8
+    attn_dropout: 0.6
+
+training:
+  epochs: 200
+  lr: 0.005
+  weight_decay: 0.0005
+  patience: 10
+  seed: 42
+  use_scheduler: false
+
+experiment:
+  save_dir: experiments

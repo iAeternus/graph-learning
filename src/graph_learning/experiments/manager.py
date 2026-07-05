@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json as json_mod
+import statistics
 from datetime import datetime
 from pathlib import Path
 
@@ -42,7 +44,7 @@ def _configure_cjk_font() -> None:
 class ExperimentManager:
     """创建并管理实验目录
 
-    目录结构::
+    单 seed 目录结构::
 
         {save_dir}/{dataset}/{model}/{timestamp}/
             config.json
@@ -54,6 +56,17 @@ class ExperimentManager:
                 loss.png
                 accuracy.png
 
+    多 seed 目录结构::
+
+        {save_dir}/{dataset}/{model}/{timestamp}_multi/
+            config.json
+            summary.json
+            seed_42/
+                config.json  train.log  checkpoints/  plots/
+            seed_123/
+                config.json  train.log  checkpoints/  plots/
+            ...
+
     Args:
         config: 实验配置
     """
@@ -61,13 +74,16 @@ class ExperimentManager:
     def __init__(self, config: Config) -> None:
         self._config = config
         self._run_dir: Path | None = None
+        self._parent_dir: Path | None = None
 
     @property
     def run_dir(self) -> Path:
-        """当前运行目录（在 ``setup`` 之后设置）"""
-        if self._run_dir is None:
-            raise RuntimeError("请在访问 run_dir 之前调用 setup()")
-        return self._run_dir
+        """当前运行目录（在 ``setup`` / ``setup_multi`` 之后设置）"""
+        if self._run_dir is not None:
+            return self._run_dir
+        if self._parent_dir is not None:
+            return self._parent_dir
+        raise RuntimeError("请在访问 run_dir 之前调用 setup() 或 setup_multi()")
 
     @property
     def checkpoint_dir(self) -> Path:
@@ -80,7 +96,7 @@ class ExperimentManager:
         return self.run_dir / "plots"
 
     def setup(self) -> Path:
-        """创建实验目录树
+        """创建单 seed 实验目录树
 
         Returns:
             运行目录路径
@@ -97,6 +113,54 @@ class ExperimentManager:
 
         self._config.to_json(self.run_dir / "config.json")
         return self._run_dir
+
+    def setup_multi(self) -> Path:
+        """创建多 seed 父目录
+
+        Returns:
+            父目录路径
+        """
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        self._parent_dir = (
+            Path(self._config.experiment.save_dir)
+            / self._config.dataset.name
+            / self._config.model.name
+            / f"{timestamp}_multi"
+        )
+        self._parent_dir.mkdir(parents=True, exist_ok=True)
+        self._config.to_json(self._parent_dir / "config.json")
+        return self._parent_dir
+
+    def seed_run_dir(self, seed: int) -> Path:
+        """返回多 seed 实验中某个 seed 的子运行目录
+
+        Args:
+            seed: 随机种子
+
+        Returns:
+            子运行目录路径
+        """
+        return self._parent_dir / f"seed_{seed}"
+
+    def summarize_seeds(self, results: dict[int, float]) -> dict:
+        """计算多 seed 实验的统计量并写入 summary.json
+
+        Args:
+            results: ``{seed: test_acc}`` 字典
+
+        Returns:
+            ``{"seeds": ..., "mean": ..., "std": ..., "n_seeds": ...}``
+        """
+        values = list(results.values())
+        summary = {
+            "seeds": results,
+            "mean": statistics.mean(values),
+            "std": statistics.stdev(values) if len(values) > 1 else 0.0,
+            "n_seeds": len(values),
+        }
+        with open(self._parent_dir / "summary.json", "w") as f:
+            json_mod.dump(summary, f, indent=2)
+        return summary
 
     def plot_metrics(self, history: dict[str, list[float]]) -> None:
         """根据训练历史绘制 loss 和 accuracy 曲线

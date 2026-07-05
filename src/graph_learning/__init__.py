@@ -5,6 +5,7 @@ from graph_learning.config import (
     DatasetConfig,
     ExperimentConfig,
     ModelConfig,
+    TaskType,
     TrainingConfig,
 )
 from graph_learning.datasets import DatasetRegistry, GraphDataModule
@@ -18,6 +19,7 @@ __all__ = [
     "ModelConfig",
     "TrainingConfig",
     "ExperimentConfig",
+    "TaskType",
     "GraphDataModule",
     "DatasetRegistry",
     "ModelRegistry",
