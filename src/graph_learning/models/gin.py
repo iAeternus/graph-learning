@@ -19,9 +19,17 @@ class GIN(BaseGNN):
         layer,
         is_last,
     ) -> nn.Module:
-        mlp = nn.Sequential(
-            nn.Linear(in_channels, out_channels),
-            nn.ReLU(),
-            nn.Linear(out_channels, out_channels),
-        )
+        if is_last:
+            mlp = nn.Sequential(
+                nn.Linear(in_channels, out_channels),
+                nn.ReLU(),
+                nn.Linear(out_channels, out_channels),
+            )
+        else:
+            mlp = nn.Sequential(
+                nn.Linear(in_channels, out_channels),
+                nn.ReLU(),
+                nn.Dropout(self.dropout * 0.4),
+                nn.Linear(out_channels, out_channels),
+            )
         return GINConv(mlp)

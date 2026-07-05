@@ -11,6 +11,10 @@ from __future__ import annotations
 
 import argparse
 import logging
+import statistics
+from dataclasses import replace
+from datetime import datetime
+from pathlib import Path
 
 from graph_learning.config import (
     Config,
@@ -18,6 +22,7 @@ from graph_learning.config import (
     ExperimentConfig,
     ModelConfig,
     TrainingConfig,
+    model_defaults,
 )
 from graph_learning.datasets import DatasetRegistry, GraphDataModule
 from graph_learning.experiments import ExperimentManager
@@ -75,7 +80,26 @@ def _build_parser() -> argparse.ArgumentParser:
         "--seed",
         type=int,
         default=None,
-        help="随机种子（默认: 42）",
+        help="随机种子（搭配 --seeds 使用时忽略）",
+    )
+    parser.add_argument(
+        "--seeds",
+        type=str,
+        default=None,
+        help="逗号分隔的种子列表，用于多 seed 评估（例: '42,123,456'）",
+    )
+    parser.add_argument(
+        "--weight-decay",
+        type=float,
+        default=None,
+        dest="weight_decay",
+        help="L2 正则化系数（默认取决于模型）",
+    )
+    parser.add_argument(
+        "--patience",
+        type=int,
+        default=None,
+        help="早停耐心值（默认: 10）",
     )
     parser.add_argument(
         "--resume",
@@ -91,47 +115,65 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _resolve_config(args: argparse.Namespace) -> Config:
-    """从 CLI 参数构建 Config，未指定时回退到默认值"""
-    dataset_name = args.dataset or "cora"
+def _resolve_config(args: argparse.Namespace, seed: int | None = None) -> Config:
+    """从 CLI 参数构建 Config，未指定时使用模型特定的论文默认值"""
     model_name = args.model or "gcn"
+    defaults = model_defaults(model_name)
     compile_val = None if not args.no_compile else False
 
     return Config(
-        dataset=DatasetConfig(name=dataset_name),
+        dataset=DatasetConfig(name=args.dataset or "cora"),
         model=ModelConfig(
             name=model_name,
-            hidden_dim=args.hidden_dim or 16,
-            dropout=args.dropout or 0.5,
+            hidden_dim=defaults["hidden_dim"] if args.hidden_dim is None else args.hidden_dim,
+            dropout=defaults["dropout"] if args.dropout is None else args.dropout,
             compile=compile_val,
         ),
         training=TrainingConfig(
-            epochs=args.epochs or 100,
-            lr=args.lr or 0.01,
-            seed=args.seed or 42,
+            epochs=100 if args.epochs is None else args.epochs,
+            lr=defaults["lr"] if args.lr is None else args.lr,
+            weight_decay=defaults["weight_decay"] if args.weight_decay is None else args.weight_decay,
+            patience=10 if args.patience is None else args.patience,
+            seed=seed if seed is not None else (42 if args.seed is None else args.seed),
         ),
         experiment=ExperimentConfig(resume_from=args.resume),
     )
 
 
-def main() -> None:
-    """解析参数、构建组件并开始训练"""
-    parser = _build_parser()
-    args = parser.parse_args()
+def _parse_seeds(args: argparse.Namespace) -> list[int]:
+    """解析种子列表，支持单 seed 和多 seed 两种方式"""
+    if args.seeds is not None:
+        return [int(s.strip()) for s in args.seeds.split(",")]
+    return [args.seed or 42]
 
-    config = _resolve_config(args)
 
+def _run_experiment(
+    config: Config,
+    run_dir: Path,
+) -> float:
+    """使用给定的配置和运行目录执行单次训练
+
+    Returns:
+        测试准确率
+    """
     seed_everything(config.training.seed)
 
-    experiment_manager = ExperimentManager(config)
-    experiment_manager.setup()
-    setup_logging(save_dir=str(experiment_manager.run_dir))
-
     device = get_device()
+
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "checkpoints").mkdir(parents=True, exist_ok=True)
+    (run_dir / "plots").mkdir(parents=True, exist_ok=True)
+    config.to_json(run_dir / "config.json")
+    setup_logging(save_dir=str(run_dir))
 
     logger.info("设备: %s", device)
     logger.info("数据集: %s", config.dataset.name)
     logger.info("模型: %s", config.model.name)
+    logger.info("学习率: %s", config.training.lr)
+    logger.info("Weight Decay: %s", config.training.weight_decay)
+    logger.info("隐藏层维度: %d", config.model.hidden_dim)
+    logger.info("Dropout: %s", config.model.dropout)
+    logger.info("Seed: %d", config.training.seed)
 
     dataset_cls = DatasetRegistry.get(config.dataset.name)
     dataset = dataset_cls(root=config.dataset.root)
@@ -146,7 +188,10 @@ def main() -> None:
     )
 
     logger.info("模型: %s, 参数量: %d", model.model_name, model.num_parameters())
-    logger.info("实验目录: %s", experiment_manager.run_dir)
+    logger.info("运行目录: %s", run_dir)
+
+    experiment_manager = ExperimentManager(config)
+    experiment_manager._run_dir = run_dir
 
     trainer = Trainer(
         model=model,
@@ -158,7 +203,50 @@ def main() -> None:
         resume_from=config.experiment.resume_from,
     )
 
-    trainer.train()
+    history = trainer.train()
+    return history["test_acc"]
+
+
+def main() -> None:
+    """解析参数、构建组件并开始训练"""
+    parser = _build_parser()
+    args = parser.parse_args()
+    seeds = _parse_seeds(args)
+
+    if len(seeds) == 1:
+        config = _resolve_config(args, seed=seeds[0])
+        exp_manager = ExperimentManager(config)
+        run_dir = exp_manager.setup()
+        _run_experiment(config, run_dir)
+        return
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    baseline_config = _resolve_config(args, seed=seeds[0])
+    parent_dir = (
+        Path(baseline_config.experiment.save_dir)
+        / baseline_config.dataset.name
+        / baseline_config.model.name
+        / f"{timestamp}_multi"
+    )
+
+    results: list[float] = []
+    for seed in seeds:
+        config = _resolve_config(args, seed=seed)
+        seed_dir = parent_dir / f"seed_{seed}"
+        logger.info("=" * 60)
+        logger.info("运行 seed=%d  (%d/%d)", seed, len(results) + 1, len(seeds))
+        logger.info("=" * 60)
+        acc = _run_experiment(config, seed_dir)
+        results.append(acc)
+
+    mean = statistics.mean(results)
+    std = statistics.stdev(results) if len(results) > 1 else 0.0
+    logger.info("=" * 60)
+    logger.info("多 seed 评估完成 (seeds=%s)", seeds)
+    for s, acc in zip(seeds, results):
+        logger.info("  seed=%d: %.4f", s, acc)
+    logger.info("  Test Acc: %.4f ± %.4f", mean, std)
+    logger.info("=" * 60)
 
 
 if __name__ == "__main__":

@@ -7,9 +7,42 @@ from __future__ import annotations
 
 import json
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
+
+
+MODEL_DEFAULTS: dict[str, dict[str, Any]] = {
+    "gcn": {
+        "hidden_dim": 16,
+        "dropout": 0.5,
+        "lr": 0.01,
+        "weight_decay": 5e-4,
+    },
+    "gat": {
+        "hidden_dim": 8,
+        "dropout": 0.6,
+        "lr": 0.005,
+        "weight_decay": 5e-4,
+    },
+    "graph-sage": {
+        "hidden_dim": 16,
+        "dropout": 0.5,
+        "lr": 0.01,
+        "weight_decay": 5e-4,
+    },
+    "gin": {
+        "hidden_dim": 16,
+        "dropout": 0.5,
+        "lr": 0.01,
+        "weight_decay": 5e-4,
+    },
+}
+
+
+def model_defaults(model_name: str) -> dict[str, Any]:
+    """返回指定模型的论文推荐默认超参数"""
+    return MODEL_DEFAULTS.get(model_name, MODEL_DEFAULTS["gcn"])
 
 
 @dataclass(slots=True, frozen=True)
