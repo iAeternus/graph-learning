@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import ClassVar
+from typing import ClassVar, override
 
 from torch_geometric.data import Data
 from torch_geometric.datasets import Planetoid
@@ -21,6 +21,7 @@ class _PlanetoidDataset(BaseGraphDataset):
 
     _pyg_name: ClassVar[str] = ""
 
+    @override
     def __init__(self, root: str = "data") -> None:
         self._root = Path(root)
         self._dataset = Planetoid(
@@ -30,14 +31,17 @@ class _PlanetoidDataset(BaseGraphDataset):
         self._data: Data = self._dataset[0]
 
     @property
+    @override
     def num_features(self) -> int:
         return self._dataset.num_features
 
     @property
+    @override
     def num_classes(self) -> int:
         return self._dataset.num_classes
 
     @property
+    @override
     def data(self) -> Data:
         return self._data
 

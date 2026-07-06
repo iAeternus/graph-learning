@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from typing import override
 
 import torch
 import torch.nn.functional as F
@@ -49,10 +50,12 @@ class BaseModel(nn.Module):
             if hasattr(module, "reset_parameters"):
                 module.reset_parameters()
 
+    @override
     def forward(self, *args, **kwargs):
         """前向传播，子类应覆盖此方法"""
         return args[0] if args else None
 
+    @override
     def extra_repr(self) -> str:
         """额外的模型描述信息，子类可覆盖以增强 ``print(model)`` 输出"""
         return ""
@@ -67,6 +70,7 @@ class BaseGNN(BaseModel, ABC):
     子类仅需实现_build_conv()
     """
 
+    @override
     def __init__(
         self,
         in_channels: int,
@@ -162,10 +166,12 @@ class BaseGNN(BaseModel, ABC):
         """
         return out_channels
 
+    @override
     def reset_parameters(self) -> None:
         for conv in self._convs:
             conv.reset_parameters()
 
+    @override
     def forward(self, x: torch.Tensor, edge_index: torch.Tensor) -> torch.Tensor:
         for conv in self._convs[:-1]:
             x = conv(x, edge_index)
@@ -176,6 +182,7 @@ class BaseGNN(BaseModel, ABC):
 
         return F.log_softmax(x, dim=1)
 
+    @override
     def extra_repr(self) -> str:
         return (
             f"in_channels={self.in_channels}, "

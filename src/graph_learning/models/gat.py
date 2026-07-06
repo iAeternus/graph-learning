@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import override
+
 import torch.nn as nn
 from torch_geometric.nn import GATConv
 
@@ -11,6 +13,7 @@ from graph_learning.models.registry import ModelRegistry
 
 @ModelRegistry.register("gat")
 class GAT(BaseGNN):
+    @override
     def __init__(
         self,
         in_channels: int,
@@ -25,6 +28,7 @@ class GAT(BaseGNN):
         self._attn_dropout = attn_dropout
         super().__init__(in_channels, hidden_channels, out_channels, num_layers=num_layers, dropout=dropout)
 
+    @override
     def _conv_output_channels(
         self,
         out_channels: int,
@@ -36,6 +40,7 @@ class GAT(BaseGNN):
             return out_channels
         return out_channels * self._heads
 
+    @override
     def _build_conv(
         self,
         in_channels,
